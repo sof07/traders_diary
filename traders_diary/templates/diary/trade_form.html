@@ -1,0 +1,52 @@
+[file name]: trade_form.html
+{% extends "layout/base.html" %}
+{% load django_bootstrap5 %}
+
+{% block title %}{% if form.instance.pk %}Редактирование сделки{% else %}Новая сделка{% endif %}{% endblock %}
+{% block content %}
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">
+                {% if form.instance.pk %}Редактирование сделки{% else %}Добавление новой сделки{% endif %}
+            </h6>
+        </div>
+        <div class="card-body">
+            <form method="post" class="needs-validation" novalidate>
+                {% csrf_token %}
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        {% bootstrap_field form.asset %}
+                    </div>
+                    <div class="col-md-6">
+                        {% bootstrap_field form.date %}
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-3">
+                        {% bootstrap_field form.type %}
+                    </div>
+                    <div class="col-md-3">
+                        {% bootstrap_field form.quantity %}
+                    </div>
+                    <div class="col-md-3">
+                        {% bootstrap_field form.price %}
+                    </div>
+                    <div class="col-md-3">
+                        {% bootstrap_field form.currency %}
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between mt-4">
+                    <a href="{% url 'trade_list' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-1"></i> Назад
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-1"></i> Сохранить
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}

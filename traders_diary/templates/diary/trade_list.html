@@ -1,0 +1,92 @@
+[file name]: trade_list.html
+{% extends "layout/base.html" %}
+{% load django_bootstrap5 %}
+
+{% block title %}Сделки{% endblock %}
+{% block content %}
+    <h1 class="h3 mb-4 text-gray-800">История сделок</h1>
+    
+    <div class="d-flex justify-content-between mb-3">
+        <a href="{% url 'trade_create' %}" class="btn btn-primary">
+            <i class="fas fa-plus me-1"></i> Новая сделка
+        </a>
+        <div class="d-flex">
+            <input type="text" class="form-control me-2" placeholder="Поиск..." id="searchInput">
+            <button class="btn btn-outline-secondary" id="clearSearch">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="card shadow mb-4">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover" id="tradesTable">
+                    <thead>
+                        <tr>
+                            <th>Дата</th>
+                            <th>Актив</th>
+                            <th>Тип</th>
+                            <th>Кол-во</th>
+                            <th>Цена</th>
+                            <th>Сумма</th>
+                            <th>Валюта</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for trade in trades %}
+                            <tr>
+                                <td>{{ trade.date|date:"d.m.Y" }}</td>
+                                <td>{{ trade.asset.name }} ({{ trade.asset.ticker }})</td>
+                                <td>
+                                    <span class="badge bg-{% if trade.type == 'buy' %}success{% else %}danger{% endif %}">
+                                        {{ trade.get_type_display }}
+                                    </span>
+                                </td>
+                                <td>{{ trade.quantity|floatformat:4 }}</td>
+                                <td>{{ trade.price|floatformat:4 }}</td>
+                                <td>{{ trade.total_amount|floatformat:2 }}</td>
+                                <td>{{ trade.currency }}</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="{% url 'trade_edit' trade.pk %}" class="btn btn-warning" title="Редактировать">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a href="{% url 'trade_delete' trade.pk %}" class="btn btn-danger" title="Удалить">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="8" class="text-center">Нет сделок</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Поиск по таблице
+        document.getElementById('searchInput').addEventListener('input', function() {
+            const searchText = this.value.toLowerCase();
+            const rows = document.querySelectorAll('#tradesTable tbody tr');
+            
+            rows.forEach(row => {
+                const rowText = row.textContent.toLowerCase();
+                row.style.display = rowText.includes(searchText) ? '' : 'none';
+            });
+        });
+        
+        document.getElementById('clearSearch').addEventListener('click', function() {
+            document.getElementById('searchInput').value = '';
+            document.querySelectorAll('#tradesTable tbody tr').forEach(row => {
+                row.style.display = '';
+            });
+        });
+    </script>
+{% endblock %}

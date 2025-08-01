@@ -1,0 +1,13 @@
+{% extends "layout/base.html" %}
+{% load django_bootstrap5 %}
+
+{% block title %}Удалить сделку{% endblock %}
+{% block content %}
+    <h1 class="h3 mb-4 text-gray-800">Подтверждение удаления сделки</h1>
+    <p>Вы уверены, что хотите удалить сделку с активом "{{ trade.asset.name }}" от {{ trade.date }}?</p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Удалить</button>
+        <a href="{% url 'trade_list' %}" class="btn btn-secondary">Отмена</a>
+    </form>
+{% endblock %}

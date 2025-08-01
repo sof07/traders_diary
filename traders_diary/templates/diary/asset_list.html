@@ -1,0 +1,79 @@
+[file name]: asset_list.html
+{% extends "layout/base.html" %}
+{% load django_bootstrap5 %}
+
+{% block title %}Активы{% endblock %}
+{% block content %}
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0 text-gray-800">Управление активами</h1>
+        <a href="{% url 'asset_create' %}" class="btn btn-primary">
+            <i class="fas fa-plus me-1"></i> Добавить актив
+        </a>
+    </div>
+
+    <div class="card shadow mb-4">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover" id="assetsTable">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>Актив</th>
+                            <th>Тикер</th>
+                            <th>Категория</th>
+                            <th>Текущая цена</th>
+                            <th>Доходность (7d)</th>
+                            <th>Доходность (1m)</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for asset in assets %}
+                        <tr>
+                            <td>{{ asset.name }}</td>
+                            <td>{{ asset.ticker }}</td>
+                            <td>{{ asset.category.name|default:"-" }}</td>
+                            <td>
+                                {% with price=asset.current_price %}
+                                    {% if price %}
+                                        {{ price|floatformat:4 }} USD
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                {% endwith %}
+                            </td>
+                            <td class="{% if asset.performance.7d.percent > 0 %}text-success{% elif asset.performance.7d.percent < 0 %}text-danger{% endif %}">
+                                {% if asset.performance.7d.percent %}
+                                    {{ asset.performance.7d.percent|floatformat:2 }}%
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td class="{% if asset.performance.30d.percent > 0 %}text-success{% elif asset.performance.30d.percent < 0 %}text-danger{% endif %}">
+                                {% if asset.performance.30d.percent %}
+                                    {{ asset.performance.30d.percent|floatformat:2 }}%
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{% url 'asset_edit' asset.pk %}" class="btn btn-warning" title="Редактировать">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a href="{% url 'asset_delete' asset.pk %}" class="btn btn-danger" title="Удалить">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center py-4">Нет активов</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+{% endblock %}
